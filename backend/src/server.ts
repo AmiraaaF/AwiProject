@@ -4,7 +4,14 @@ import express from 'express'
 import cors from 'cors'
 import morgan from 'morgan'
 import cookieParser from 'cookie-parser'
-import publicRouter from './routes/public'
+import publicRouter from './routes/public.ts'
+import { ensureAdmin } from '../db/initAdmin.ts'
+import usersRouter from './routes/users.ts'
+import 'dotenv/config' 
+import authRouter from './routes/auth.ts'
+import { verifyToken } from './middleware/token-management.ts'
+import { requireAdmin } from './middleware/auth-admin.ts' 
+
 // Création de l’application Express
 const app = express()
 // Ajout manuel des principaux en-têtes HTTP de sécurité
@@ -36,9 +43,16 @@ app.use(cors({
 // Routes publiques
 app.use('/api/public', publicRouter)
 // Chargement du certificat et clé générés par mkcert (étape 0)
-const key = fs.readFileSync('../certs/localhost-key.pem')
-const cert = fs.readFileSync('../certs/localhost.pem')
+const key = fs.readFileSync('certs/localhost-key.pem')
+const cert = fs.readFileSync('certs/localhost.pem')
 // Lancement du serveur HTTPS
+app.use('/api/auth', authRouter);
+app.use('/api/users', verifyToken, usersRouter); // protégé
+app.use('/api/admin', verifyToken, requireAdmin, (req, res) => {
+ res.json({ message: 'Bienvenue admin' });
+}) 
 https.createServer({ key, cert }, app).listen(4000, () => {
  console.log('👍 Serveur API démarré sur https://localhost:4000')
 })
+app.use('/api/users', usersRouter)
+await ensureAdmin()
