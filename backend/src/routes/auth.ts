@@ -1,8 +1,10 @@
 import { Router } from 'express'
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcryptjs'
-import pool from '../../db/database.ts'
+import pool from '../db/database.ts'
 import { verifyToken, createAccessToken, createRefreshToken } from '../middleware/token-management.ts';
+import { JWT_SECRET } from '../config/en.ts';
+import type { TokenPayload } from '../types/token-payload.ts';
 const router = Router()
 router.post('/login', async (req, res) => { // --- LOGIN ---
     const { login, password } = req.body
@@ -29,8 +31,8 @@ router.post('/logout', (_req, res) => { // --- LOGOUT ---
     res.json({ message: 'Déconnexion réussie' })
 })
 // ------ Exemple de route accessible uniquement avec un JWT valide ------
-router.get('/me', verifyToken, (req: Express.Request, res) => {
-    res.json({ message: 'Utilisateur authentifié', user: req.user, }) // req typée automatiquement => pas d'erreur dans VSCode
+router.get('/whoami', verifyToken, (req, res) => {
+    res.json({ user: req.user })
 })
 router.post('/register', async (req, res) => {
     const { login, password } = req.body
@@ -50,6 +52,20 @@ router.post('/register', async (req, res) => {
             return res.status(409).json({ error: 'Login déjà utilisé' })
         console.error(err)
         res.status(500).json({ error: 'Erreur serveur' })
+    }
+})
+router.post('/refresh', (req, res) => {
+    const refresh = req.cookies?.refresh_token
+    if (!refresh) return res.status(401).json({ error: 'Refresh token manquant' })
+    try {
+        const decoded = jwt.verify(refresh, JWT_SECRET) as TokenPayload
+        const newAccess = createAccessToken({ id: decoded.id, role: decoded.role })
+        res.cookie('access_token', newAccess, {
+            httpOnly: true, secure: true, sameSite: 'strict', maxAge: 15 * 60 * 1000,
+        })
+        res.json({ message: 'Token renouvelé' })
+    } catch {
+        res.status(403).json({ error: 'Refresh token invalide ou expiré' })
     }
 })
 export default router
