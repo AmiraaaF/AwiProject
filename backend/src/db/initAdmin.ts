@@ -1,4 +1,4 @@
-import pool from '../src/db/database.js' 
+import pool from './database.js' 
 
 import bcrypt from 'bcryptjs'
 export async function ensureAdmin() {

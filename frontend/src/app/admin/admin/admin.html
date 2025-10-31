@@ -1,0 +1,7 @@
+
+<!-- Afficher la liste des users -->
+<ul>
+  @for (user of users(); track user.id) {
+    <li>{{ user.login }} - {{ user.role }}</li>
+  }
+</ul>   

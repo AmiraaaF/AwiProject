@@ -1,0 +1,87 @@
+<div class="overlay">
+<!-- LOGN IN FORM by Omar Dsoky -->
+<form (ngSubmit)="onSubmit()">
+   <!--   con = Container  for items in the form-->
+   <div class="con">
+   <!--     Start  header Content  -->
+   <header class="head-form">
+      <h2>Log In</h2>
+      <!--     A welcome message or an explanation of the login form -->
+      <p>login here using your username and password</p>
+   </header>
+   <!--     End  header Content  -->
+   <br>
+   <div class="field-set">
+     
+      <!--   user name -->
+      <div class="input-container">
+         <span class="input-item">
+           <i class="fa fa-user-circle"></i>
+         </span>
+        <!--   user name Input-->
+         <input 
+            class="form-input" 
+            id="txt-input" 
+            type="text" 
+            placeholder="@UserName" 
+            [(ngModel)]="login"
+            name="login"
+            required>
+        </div>
+     
+      <br>
+     
+           <!--   Password -->
+      <div class="input-container">
+      <span class="input-item">
+        <i class="fa fa-key"></i>
+       </span>
+      <!--   Password Input-->
+      <input 
+        class="form-input" 
+        type="password" 
+        placeholder="Password" 
+        id="pwd"  
+        name="password" 
+        [(ngModel)]="password"
+        required>
+      </div>
+     
+      <!-- Affichage des erreurs -->
+      @if (error()) {
+          <div class="error-message">{{ error() }}</div>
+      }
+     
+      <br>
+<!--        buttons -->
+<!--      button LogIn -->
+      <button 
+        type="submit"
+        class="log-in" 
+        [disabled]="isLoading()">
+        @if (isLoading()) {
+            Connexion...
+        } @else {
+            Log In
+        }
+      </button>
+   </div>
+  
+<!--   other buttons -->
+   <div class="other">
+<!--      Forgot Password button-->
+      <button class="btn submits frgt-pass">Forgot Password</button>
+<!--     Sign Up button -->
+      <button class="btn submits sign-up">Sign Up 
+<!--         Sign Up font icon -->
+      <i class="fa fa-user-plus" aria-hidden="true"></i>
+      </button>
+<!--      End Other the Division -->
+   </div>
+     
+<!--   End Conrainer  -->
+  </div>
+  
+  <!-- End Form -->
+</form>
+</div>

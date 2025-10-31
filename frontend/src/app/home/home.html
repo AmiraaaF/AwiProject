@@ -1,0 +1,55 @@
+<div class="home-container">
+  <div class="home-content">
+    <header class="home-header">
+      <h1>Bienvenue sur SecureApp</h1>
+    </header>
+
+    <!-- Affichage pour utilisateur connecté -->
+    @if (isLoggedIn()) {
+      <div class="user-section">
+        <div class="user-info">
+          <h2>Bonjour, {{ currentUser()?.login }}!</h2>
+          <p class="user-role">Rôle: {{ currentUser()?.role }}</p>
+        </div>
+        
+        <div class="user-actions">
+          <button 
+            class="btn btn-logout" 
+            (click)="logout()"
+            [disabled]="isLoading()">
+            @if (isLoading()) {
+              Déconnexion...
+            } @else {
+              Se déconnecter
+            }
+          </button>
+          
+          <!-- Lien vers admin si l'utilisateur est admin -->
+          @if (currentUser()?.role === 'admin') {
+            <a routerLink="/admin" class="btn btn-admin">
+              Admin Page
+            </a>
+          }
+        </div>
+      </div>
+    } @else {
+      <!-- Affichage pour utilisateur non connecté -->
+      <div class="guest-section">
+        <p class="welcome-message">
+          Vous n'êtes pas connecté. Connectez-vous pour accéder à votre espace personnel.
+        </p>
+        
+        <div class="login-actions">
+          <a routerLink="/login" class="btn btn-login">
+            Se connecter
+          </a>
+          
+          <p class="signup-info">
+            Pas encore de compte ? 
+            <a routerLink="/register" class="link-signup">S'inscrire</a>
+          </p>
+        </div>
+      </div>
+    }
+  </div>
+</div>
